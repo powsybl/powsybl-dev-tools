@@ -21,16 +21,19 @@ import javafx.beans.value.ChangeListener;
  */
 public class LayoutParametersBean {
 
+    private final BooleanProperty edgesToInvisibleNodesDisplayed = new SimpleBooleanProperty();
     private final BooleanProperty injectionAdded = new SimpleBooleanProperty();
     private final BooleanProperty textNodesIncluded = new SimpleBooleanProperty();
     private final Property<Integer> nbMaxSteps = new SimpleObjectProperty<>();
     private final DoubleProperty scaleFactor = new SimpleDoubleProperty();
 
-    public LayoutParametersBean(BooleanProperty injectionAdded,
+    public LayoutParametersBean(BooleanProperty edgesToInvisibleNodesDisplayed,
+                                BooleanProperty injectionAdded,
                                 BooleanProperty textNodesIncluded,
                                 Property<Integer> nbMaxSteps,
                                 DoubleProperty scaleFactor) {
         // bind
+        this.edgesToInvisibleNodesDisplayed.bindBidirectional(edgesToInvisibleNodesDisplayed);
         this.injectionAdded.bindBidirectional(injectionAdded);
         this.textNodesIncluded.bindBidirectional(textNodesIncluded);
         this.nbMaxSteps.bindBidirectional(nbMaxSteps);
@@ -42,6 +45,7 @@ public class LayoutParametersBean {
     }
 
     public void addListener(ChangeListener<Object> changeListener) {
+        this.edgesToInvisibleNodesDisplayed.addListener(changeListener);
         this.injectionAdded.addListener(changeListener);
         this.textNodesIncluded.addListener(changeListener);
         this.nbMaxSteps.addListener(changeListener);
@@ -50,6 +54,7 @@ public class LayoutParametersBean {
 
     public LayoutParameters getLayoutParameters() {
         return new LayoutParameters()
+                .setEdgesToInvisibleNodesDisplayed(edgesToInvisibleNodesDisplayed.get())
                 .setInjectionsAdded(injectionAdded.get())
                 .setTextNodesForceLayout(textNodesIncluded.get())
                 .setMaxSteps(nbMaxSteps.getValue())
