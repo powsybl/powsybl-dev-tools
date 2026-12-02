@@ -50,6 +50,8 @@ public class NetworkAreaDiagramViewController extends AbstractDiagramViewControl
 
     // Layout parameters
     @FXML
+    public CheckBox edgesToInvisibleNodesDisplayed;
+    @FXML
     public CheckBox layoutIncludeInjections;
     @FXML
     public Spinner<Integer> nbMaxStepsSpinner;
@@ -106,6 +108,7 @@ public class NetworkAreaDiagramViewController extends AbstractDiagramViewControl
             layoutChoice.valueProperty(),
 
             // Layout parameters
+            edgesToInvisibleNodesDisplayed.selectedProperty(),
             layoutIncludeInjections.selectedProperty(),
             nbMaxStepsSpinner.getValueFactory().valueProperty(),
             layoutIncludeTextNodes.selectedProperty(),

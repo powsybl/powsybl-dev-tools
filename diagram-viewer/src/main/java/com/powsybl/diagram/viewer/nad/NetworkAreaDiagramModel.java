@@ -50,6 +50,7 @@ public class NetworkAreaDiagramModel extends DiagramModel {
                                    ObjectProperty<String> layout,
 
                                    // Layout parameters
+                                   BooleanProperty edgesToInvisibleNodesDisplayed,
                                    BooleanProperty injectionAdded,
                                    Property<Integer> nbMaxSteps,
                                    BooleanProperty textNodesIncluded,
@@ -82,7 +83,7 @@ public class NetworkAreaDiagramModel extends DiagramModel {
         this.layoutFactory.bind(layout);
 
         // Layout parameters
-        layoutParametersBean = new LayoutParametersBean(injectionAdded, textNodesIncluded, nbMaxSteps, scaleFactor);
+        layoutParametersBean = new LayoutParametersBean(edgesToInvisibleNodesDisplayed, injectionAdded, textNodesIncluded, nbMaxSteps, scaleFactor);
 
         // SVG parameters
         svgParameters = new SvgParametersBean(infoAlongEdge,
