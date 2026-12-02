@@ -58,83 +58,7 @@ public class DataAttributeTable extends BorderPane {
             Object value = getAttributeValue(param.getValue());
             return value != null ? new SimpleObjectProperty<>(value) : null;
         });
-        attrValueCol.setCellFactory(param -> new TableCell<>() {
-
-            private Node createHyperlink(DataObjectRef dataObjectRef) {
-                DataObject otherDataObject = dataObjectRef.resolve().orElse(null);
-                if (otherDataObject != null) {
-                    Hyperlink hyperlink = new Hyperlink(otherDataObject.toString());
-                    hyperlink.setTooltip(new Tooltip(otherDataObject.toString()));
-                    hyperlink.setOnAction((ActionEvent event) -> {
-                        dataObjectTree.selectObj(otherDataObject);
-                        tableView.requestFocus();
-                    });
-                    return hyperlink;
-                } else {
-                    var label = new Label(Long.toString(dataObjectRef.getId()));
-                    label.setTextFill(Color.RED);
-                    return label;
-                }
-            }
-
-            private Node createHyperlinkList(List<DataObjectRef> dataObjectRefs) {
-                VBox vBox = new VBox();
-                Iterator<DataObjectRef> it = dataObjectRefs.iterator();
-                List<Node> nodes = new ArrayList<>();
-                nodes.add(new Text("["));
-                while (it.hasNext()) {
-                    DataObjectRef dataObjectRef = it.next();
-                    Node hyperlink = createHyperlink(dataObjectRef);
-                    nodes.add(hyperlink);
-                    if (it.hasNext()) {
-                        nodes.add(new Text(","));
-                    } else {
-                        nodes.add(new Text("]"));
-                    }
-                    HBox hBox = new HBox(nodes.toArray(new Node[0]));
-                    hBox.setAlignment(Pos.CENTER_LEFT);
-                    vBox.getChildren().add(hBox);
-                    nodes.clear();
-                }
-                return vBox;
-            }
-
-            @Override
-            public void updateItem(Object item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty) {
-                    setGraphic(null);
-                    setText(null);
-                } else {
-                    if (item != null) {
-                        if (item instanceof DataObjectRef) {
-                            Node hyperlink = createHyperlink((DataObjectRef) item);
-                            setGraphic(hyperlink);
-                            setText(null);
-                        } else if (item instanceof List && !((List<?>) item).isEmpty() && ((List<?>) item).get(0) instanceof DataObjectRef) {
-                            Node hyperlinks = createHyperlinkList((List<DataObjectRef>) item);
-                            setGraphic(hyperlinks);
-                            setText(null);
-                        } else if (item instanceof RealMatrix) {
-                            setGraphic(null);
-                            setText(MATRIX_FORMAT.format((RealMatrix) item));
-                        } else {
-                            String text = item.toString();
-                            // hack to display dates
-                            if (item instanceof Long
-                                    && ((Long) item) > 946684800L && ((Long) item) < 2208988800L) { // epoch between 2000 and 2040
-                                text += " (" + Instant.ofEpochSecond((Long) item) + ")";
-                            }
-                            setGraphic(null);
-                            setText(text);
-                        }
-                    } else {
-                        setGraphic(null);
-                        setText(null);
-                    }
-                }
-            }
-        });
+        attrValueCol.setCellFactory(param -> new LocalTableCell<>(dataObjectTree, tableView));
         tableView.getColumns().addAll(attrNameCol, attrTypeCol, attrValueCol);
     }
 
@@ -153,6 +77,97 @@ public class DataAttributeTable extends BorderPane {
             tableView.getSelectionModel().select(0);
         } else {
             tableView.getItems().clear();
+        }
+    }
+
+    private static final class LocalTableCell<S, T> extends TableCell<S, T> {
+
+        private final DataObjectTree dataObjectTree;
+        private final TableView<DataAttribute> tableView;
+
+        private LocalTableCell(DataObjectTree dataObjectTree, TableView<DataAttribute> tableView) {
+            this.dataObjectTree = dataObjectTree;
+            this.tableView = tableView;
+        }
+
+        private Node createHyperlink(DataObjectRef dataObjectRef) {
+            DataObject otherDataObject = dataObjectRef.resolve().orElse(null);
+            if (otherDataObject != null) {
+                Hyperlink hyperlink = new Hyperlink(otherDataObject.toString());
+                hyperlink.setTooltip(new Tooltip(otherDataObject.toString()));
+                hyperlink.setOnAction((ActionEvent event) -> {
+                    dataObjectTree.selectObj(otherDataObject);
+                    tableView.requestFocus();
+                });
+                return hyperlink;
+            } else {
+                var label = new Label(Long.toString(dataObjectRef.getId()));
+                label.setTextFill(Color.RED);
+                return label;
+            }
+        }
+
+        private Node createHyperlinkList(List<DataObjectRef> dataObjectRefs) {
+            VBox vBox = new VBox();
+            Iterator<DataObjectRef> it = dataObjectRefs.iterator();
+            List<Node> nodes = new ArrayList<>();
+            nodes.add(new Text("["));
+            while (it.hasNext()) {
+                DataObjectRef dataObjectRef = it.next();
+                Node hyperlink = createHyperlink(dataObjectRef);
+                nodes.add(hyperlink);
+                if (it.hasNext()) {
+                    nodes.add(new Text(","));
+                } else {
+                    nodes.add(new Text("]"));
+                }
+                HBox hBox = new HBox(nodes.toArray(new Node[0]));
+                hBox.setAlignment(Pos.CENTER_LEFT);
+                vBox.getChildren().add(hBox);
+                nodes.clear();
+            }
+            return vBox;
+        }
+
+        @Override
+        public void updateItem(T item, boolean empty) {
+            super.updateItem(item, empty);
+            if (empty) {
+                setGraphic(null);
+                setText(null);
+            } else {
+                if (item != null) {
+                    switch (item) {
+                        case DataObjectRef dataObjectRef -> {
+                            Node hyperlink = createHyperlink(dataObjectRef);
+                            setGraphic(hyperlink);
+                            setText(null);
+                        }
+                        case List<?> list when !list.isEmpty() && list.getFirst() instanceof DataObjectRef -> {
+                            Node hyperlinks = createHyperlinkList((List<DataObjectRef>) item);
+                            setGraphic(hyperlinks);
+                            setText(null);
+                        }
+                        case RealMatrix realMatrix -> {
+                            setGraphic(null);
+                            setText(MATRIX_FORMAT.format(realMatrix));
+                        }
+                        default -> {
+                            String text = item.toString();
+                            // hack to display dates
+                            if (item instanceof Long
+                                && ((Long) item) > 946684800L && ((Long) item) < 2208988800L) { // epoch between 2000 and 2040
+                                text += " (" + Instant.ofEpochSecond((Long) item) + ")";
+                            }
+                            setGraphic(null);
+                            setText(text);
+                        }
+                    }
+                } else {
+                    setGraphic(null);
+                    setText(null);
+                }
+            }
         }
     }
 }

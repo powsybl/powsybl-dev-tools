@@ -33,6 +33,7 @@ import java.util.*;
 public class DataObjectTree extends BorderPane {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DataObjectTree.class);
+    private static final String FONT_AWESOME = "FontAwesome";
 
     private final TreeTableView<DataObject> treeTableView = new TreeTableView<>();
 
@@ -42,9 +43,9 @@ public class DataObjectTree extends BorderPane {
 
     private final SimpleObjectProperty<DataObject> selectedDataObject = new SimpleObjectProperty<>();
 
-    private Project project;
-
     private final TextField seachText = new TextField();
+
+    private Project project;
 
     private List<DataObject> searchResults;
 
@@ -83,36 +84,11 @@ public class DataObjectTree extends BorderPane {
         idCol.setCellValueFactory(param -> new SimpleObjectProperty<>(param.getValue().getValue().getId()));
         treeTableView.getColumns().addAll(locNameCol, classNameCol, idCol);
         treeTableView.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
-        treeTableView.getSelectionModel().getSelectedItems().addListener((ListChangeListener<TreeItem<DataObject>>) c -> {
-            ObservableList<? extends TreeItem<DataObject>> list = c.getList();
-            if (list.isEmpty()) {
-                selectedDataObject.set(null);
-            } else {
-                DataObject dataObject = list.get(0).getValue();
-                selectedDataObject.set(dataObject);
-
-                // update backward links menu
-                backwardLinksMenuItem.getItems().clear();
-                List<DataObject> backwardLinks = project.getIndex().getBackwardLinks(dataObject.getId());
-                if (backwardLinks.isEmpty()) {
-                    backwardLinksMenuItem.setDisable(true);
-                } else {
-                    backwardLinksMenuItem.setDisable(false);
-                    for (DataObject backwardLink : backwardLinks) {
-                        Hyperlink hyperlink = new Hyperlink(backwardLink.toString());
-                        hyperlink.setOnAction(event -> {
-                            selectObj(backwardLink);
-                            menu.hide();
-                        });
-                        backwardLinksMenuItem.getItems().add(new MenuItem("", hyperlink));
-                    }
-                }
-            }
-        });
+        treeTableView.getSelectionModel().getSelectedItems().addListener(this::listen);
         menu.setStyle("-fx-selection-bar: yellow; -fx-selection-bar-non-focused: lightyellow;");
         menu.getItems().add(backwardLinksMenuItem);
 
-        Button nextButton = new Button("", new Glyph("FontAwesome", FontAwesome.Glyph.ARROW_RIGHT));
+        Button nextButton = new Button("", new Glyph(FONT_AWESOME, FontAwesome.Glyph.ARROW_RIGHT));
         nextButton.setOnAction(actionEvent -> {
             searchResultsIndex++;
             if (searchResultsIndex > searchResults.size()) {
@@ -121,7 +97,7 @@ public class DataObjectTree extends BorderPane {
             selectObj(searchResults.get(searchResultsIndex));
         });
         nextButton.setDisable(true);
-        Button previousButton = new Button("", new Glyph("FontAwesome", FontAwesome.Glyph.ARROW_LEFT));
+        Button previousButton = new Button("", new Glyph(FONT_AWESOME, FontAwesome.Glyph.ARROW_LEFT));
         previousButton.setOnAction(actionEvent -> {
             searchResultsIndex--;
             if (searchResultsIndex < 0) {
@@ -136,16 +112,43 @@ public class DataObjectTree extends BorderPane {
             searchResultsIndex = 0;
             LOGGER.info("Found {} results for search '{}'", searchResults.size(), newStr);
             if (!searchResults.isEmpty()) {
-                selectObj(searchResults.get(0));
+                selectObj(searchResults.getFirst());
             }
             previousButton.setDisable(searchResults.isEmpty());
             nextButton.setDisable(searchResults.isEmpty());
         });
-        var searchIcon = new Glyph("FontAwesome", FontAwesome.Glyph.SEARCH);
+        var searchIcon = new Glyph(FONT_AWESOME, FontAwesome.Glyph.SEARCH);
         HBox searchBar = new HBox(3, searchIcon, seachText, previousButton, nextButton);
         searchBar.setAlignment(Pos.CENTER_LEFT);
         searchBar.setPadding(new Insets(3, 3, 3, 3));
         setBottom(searchBar);
+    }
+
+    private void listen(ListChangeListener.Change<? extends TreeItem<DataObject>> c) {
+        ObservableList<? extends TreeItem<DataObject>> list = c.getList();
+        if (list.isEmpty()) {
+            selectedDataObject.set(null);
+        } else {
+            DataObject dataObject = list.getFirst().getValue();
+            selectedDataObject.set(dataObject);
+
+            // update backward links menu
+            backwardLinksMenuItem.getItems().clear();
+            List<DataObject> backwardLinks = project.getIndex().getBackwardLinks(dataObject.getId());
+            if (backwardLinks.isEmpty()) {
+                backwardLinksMenuItem.setDisable(true);
+            } else {
+                backwardLinksMenuItem.setDisable(false);
+                for (DataObject backwardLink : backwardLinks) {
+                    Hyperlink hyperlink = new Hyperlink(backwardLink.toString());
+                    hyperlink.setOnAction(event -> {
+                        selectObj(backwardLink);
+                        menu.hide();
+                    });
+                    backwardLinksMenuItem.getItems().add(new MenuItem("", hyperlink));
+                }
+            }
+        }
     }
 
     private List<DataObject> search(String str) {

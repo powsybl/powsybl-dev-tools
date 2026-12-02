@@ -31,10 +31,10 @@ public class LayoutParametersBean {
     private final ObjectProperty<Double> stackHeight = new SimpleObjectProperty<>();
     private final BooleanProperty disconnectorsOnBus = new SimpleBooleanProperty();
     private final BooleanProperty adaptCellHeightToContent = new SimpleBooleanProperty();
-    private final ObjectProperty<Double>minSpaceBetweenComponents = new SimpleObjectProperty<>();
-    private final ObjectProperty<Double>minimumExternCellHeight = new SimpleObjectProperty<>();
+    private final ObjectProperty<Double> minSpaceBetweenComponents = new SimpleObjectProperty<>();
+    private final ObjectProperty<Double> minimumExternCellHeight = new SimpleObjectProperty<>();
     private final ObjectProperty<LayoutParameters.Alignment> busBarAlignment = new SimpleObjectProperty<>();
-    private final ObjectProperty<Double>spaceForFeederInfos = new SimpleObjectProperty<>();
+    private final ObjectProperty<Double> spaceForFeederInfos = new SimpleObjectProperty<>();
 
     public LayoutParametersBean(Property<Double> diagramPaddingTopBottom,
                              Property<Double> diagramPaddingLeftRight,

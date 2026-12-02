@@ -191,19 +191,7 @@ public class MainViewController {
             treeCell.setConverter(new StringConverter<>() {
                 @Override
                 public String toString(TreeItem<Container<?>> item) {
-                    var c = item.getValue();
-                    if (c == null) {
-                        return "";
-                    }
-                    if (c.getContainerType() == ContainerType.NETWORK) {
-                        return "Full Network";
-                    }
-                    String cNameOrId = getIdentifiableStringSupplier().apply(c);
-                    if (c instanceof Substation substation) {
-                        long nbVoltageLevels = substation.getVoltageLevelStream().count();
-                        cNameOrId += " [" + nbVoltageLevels + "]";
-                    }
-                    return cNameOrId;
+                    return itemToString(item);
                 }
 
                 @Override
@@ -216,6 +204,22 @@ public class MainViewController {
 
         nadViewController.addListener((observable, oldValue, newValue) -> updateNadDiagrams());
         sldViewController.addListener((observable, oldValue, newValue) -> updateSldDiagrams());
+    }
+
+    private String itemToString(TreeItem<Container<?>> item) {
+        var c = item.getValue();
+        if (c == null) {
+            return "";
+        }
+        if (c.getContainerType() == ContainerType.NETWORK) {
+            return "Full Network";
+        }
+        String cNameOrId = getIdentifiableStringSupplier().apply(c);
+        if (c instanceof Substation substation) {
+            long nbVoltageLevels = substation.getVoltageLevelStream().count();
+            cNameOrId += " [" + nbVoltageLevels + "]";
+        }
+        return cNameOrId;
     }
 
     private void clearSelection() {

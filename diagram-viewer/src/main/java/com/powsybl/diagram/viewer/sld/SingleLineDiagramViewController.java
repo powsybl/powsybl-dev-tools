@@ -269,7 +269,8 @@ public class SingleLineDiagramViewController extends AbstractDiagramViewControll
         positionVoltageLevelLayoutFactoryParameters.visibleProperty().bind(Bindings.createBooleanBinding(
                 () -> voltageLevelLayoutFactoryParametersEnabled(voltageLevelLayoutComboBox.getSelectionModel().getSelectedItem()),
                 voltageLevelLayoutComboBox.getSelectionModel().selectedItemProperty()));
-        positionVoltageLevelLayoutFactoryParameters.managedProperty().bind(positionVoltageLevelLayoutFactoryParameters.visibleProperty()); // Force view layout calculations when nodes are shown or hidden
+        // Force view layout calculations when nodes are shown or hidden
+        positionVoltageLevelLayoutFactoryParameters.managedProperty().bind(positionVoltageLevelLayoutFactoryParameters.visibleProperty());
     }
 
     private boolean voltageLevelLayoutFactoryParametersEnabled(SingleLineDiagramModel.VoltageLevelLayoutFactoryType selectedItem) {
@@ -305,7 +306,8 @@ public class SingleLineDiagramViewController extends AbstractDiagramViewControll
             SingleLineDiagramController.updateDiagram(network, model, model.getSelectedContainerResult(), selectedContainer,
                     getVoltageLevelLayoutFactoryCreator());
         }
-        model.getCheckedContainerStream().forEach(container -> SingleLineDiagramController.updateDiagram(network, model, model.getCheckedContainerResult(container), container, getVoltageLevelLayoutFactoryCreator()));
+        model.getCheckedContainerStream()
+            .forEach(container -> SingleLineDiagramController.updateDiagram(network, model, model.getCheckedContainerResult(container), container, getVoltageLevelLayoutFactoryCreator()));
     }
 
     public void createDiagram(SingleLineDiagramJsHandler jsHandler, Network network, Container<?> container) {
