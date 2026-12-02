@@ -26,12 +26,12 @@ public class SvgParametersBean {
     private final BooleanProperty displayEquipmentNodesLabel = new SimpleBooleanProperty();
     private final BooleanProperty displayConnectivityNodesId = new SimpleBooleanProperty();
 
-    private final ObjectProperty<Double>angleLabel = new SimpleObjectProperty<>();
+    private final ObjectProperty<Double> angleLabel = new SimpleObjectProperty<>();
     private final BooleanProperty busesLegendAdded = new SimpleBooleanProperty();
     private final BooleanProperty feederInfoSymmetry = new SimpleBooleanProperty();
     private final BooleanProperty unifyVlColors = new SimpleBooleanProperty();
-    private final ObjectProperty<Double>feederInfosOuterMargin = new SimpleObjectProperty<>();
-    private final ObjectProperty<Double>feederInfosIntraMargin = new SimpleObjectProperty<>();
+    private final ObjectProperty<Double> feederInfosOuterMargin = new SimpleObjectProperty<>();
+    private final ObjectProperty<Double> feederInfosIntraMargin = new SimpleObjectProperty<>();
 
     public SvgParametersBean(BooleanProperty showGrid,
                              BooleanProperty showInternalNodes,
