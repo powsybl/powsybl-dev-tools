@@ -72,8 +72,8 @@
         <powsybl-powerfactory-db-native.version>1.0.0-SNAPSHOT</powsybl-powerfactory-db-native.version>
 
         <!-- JavaFX dependencies -->
-        <controlsfx.version>11.1.2</controlsfx.version>
-        <javafx.version>21.0.8</javafx.version>
+        <controlsfx.version>11.2.7</controlsfx.version>
+        <javafx.version>21.0.13.1</javafx.version>
         <javafx-mvn-plugin.version>0.0.8</javafx-mvn-plugin.version>
 
         <!-- Other variables -->
