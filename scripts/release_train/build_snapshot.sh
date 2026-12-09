@@ -23,7 +23,7 @@ function displayInfo() {
     echo "Used versions"
     echo "============="
     echo "Core: $CORE_VERSION (branch $CORE_BRANCH)"
-    echo "OLF: $LOADFLOW_VERSION (branch $LOADFLOW_BRANCH)"
+    echo "Network-analysis: $NETWORK_ANALYSIS_VERSION (branch $NETWORK_ANALYSIS_BRANCH)"
     echo "Diagram: $DIAGRAM_VERSION (branch $DIAGRAM_BRANCH)"
     echo "Entsoe: $ENTSOE_VERSION (branch $ENTSOE_BRANCH)"
     echo "Open RAO: $OPENRAO_VERSION (branch $OPENRAO_BRANCH)"
@@ -33,7 +33,7 @@ function displayInfo() {
     echo
     echo "Maven parameters"
     echo "================"
-    grep "<powsybl.*version" ./*/pom.xml | awk -F':|>' '{ gsub(/\.\//,"",$1); gsub(/\/pom\.xml/,"",$1); gsub(/ *</,"",$2); gsub(/<\/.*/,"",$3); printf("%-25s %-30s %s \n",  $1, $2, $3) }' | sort
+    grep "<powsybl.*version" ./*/pom.xml | awk -F':|>' '{ gsub(/\.\//,"",$1); gsub(/\/pom\.xml/,"",$1); gsub(/ *</,"",$2); gsub(/<\/.*/,"",$3); printf("%-25s %-35s %s \n",  $1, $2, $3) }' | sort
     echo
 }
 
@@ -41,12 +41,12 @@ function usage() {
     echo "Usage: $0 <build_from> [OPTIONS]"
     echo "  with <build_from> in:"
     echo "    - \"CORE\":          build all repos;"
-    echo "    - \"OLF\":           build OFL, Diagram, Entsoe, Open-RAO, Dynawo and Dependencies;"
-    echo "    - \"DIAGRAM\":       build      Diagram, Entsoe, Open-RAO, Dynawo and Dependencies;"
-    echo "    - \"ENTSOE\":        build               Entsoe, Open-RAO, Dynawo and Dependencies;"
-    echo "    - \"OPENRAO\":       build                       Open-RAO, Dynawo and Dependencies;"
-    echo "    - \"DYNAWO\":        build                                 Dynawo and Dependencies;"
-    echo "    - \"DEPENDENCIES\":  build                                            Dependencies;"
+    echo "    - \"NA\":            build NA, Diagram, Entsoe, Open-RAO, Dynawo and Dependencies;"
+    echo "    - \"DIAGRAM\":       build     Diagram, Entsoe, Open-RAO, Dynawo and Dependencies;"
+    echo "    - \"ENTSOE\":        build              Entsoe, Open-RAO, Dynawo and Dependencies;"
+    echo "    - \"OPENRAO\":       build                      Open-RAO, Dynawo and Dependencies;"
+    echo "    - \"DYNAWO\":        build                                Dynawo and Dependencies;"
+    echo "    - \"DEPENDENCIES\":  build                                           Dependencies;"
     echo "    - \"NONE\":          don't build anything (but retrieve the missing repos)"
     echo "  Possible options:"
     echo "    * --skip-tests:      skip tests"
@@ -98,7 +98,7 @@ case $1 in
     START_FROM=0
     ;;
 
-  OLF)
+  NA)
     START_FROM=1
     ;;
 
@@ -136,7 +136,7 @@ esac
 
 # Build starting from:
 # - 0: Core
-# - 1: OLF
+# - 1: Network-analysis (NA)
 # - 2: Diagram
 # - 3: Entsoe
 # - 4: Open-RAO
@@ -165,8 +165,8 @@ CORE_BRANCH=$(git rev-parse --abbrev-ref HEAD)
 cd ..
 
 
-# == powsybl-open-loadflow ==
-REPO=powsybl-open-loadflow
+# == powsybl-network-analysis ==
+REPO=powsybl-network-analysis
 echo "- $REPO"
 if [ ! -e $REPO ]; then
   SNAPSHOT_BRANCH=$("$SCRIPTS_PATH"/check_snapshot_branch.sh "https://github.com/powsybl/$REPO.git" "$CORE_VERSION")
@@ -174,8 +174,8 @@ if [ ! -e $REPO ]; then
 fi
 cd $REPO || exit
 git restore pom.xml
-LOADFLOW_VERSION=$($MVN help:evaluate -Dexpression=project.version $HELP_EVAL_OPT)
-LOADFLOW_BRANCH=$(git rev-parse --abbrev-ref HEAD)
+NETWORK_ANALYSIS_VERSION=$($MVN help:evaluate -Dexpression=project.version $HELP_EVAL_OPT)
+NETWORK_ANALYSIS_BRANCH=$(git rev-parse --abbrev-ref HEAD)
 $MVN versions:set-property -Dproperty=powsybl-core.version -DnewVersion="$CORE_VERSION" $SET_PROPERTY_OPT
 cd ..
 
@@ -204,7 +204,7 @@ if [ ! -e $REPO ]; then
 fi
 echo -e "\
    powsyblcore.version=$CORE_VERSION\n\
-   powsyblopenloadflow.version=$LOADFLOW_VERSION" > .versions/entsoe
+   powsybl-network-analysis.version=$NETWORK_ANALYSIS_VERSION" > .versions/entsoe
 cd $REPO || exit
 git restore pom.xml
 ENTSOE_VERSION=$($MVN help:evaluate -Dexpression=project.version $HELP_EVAL_OPT)
@@ -223,7 +223,7 @@ fi
 echo -e "\
    powsybl.core.version=$CORE_VERSION\n\
    powsybl.entsoe.version=$ENTSOE_VERSION\n\
-   powsybl.openloadflow.version=$LOADFLOW_VERSION" > .versions/open-rao
+   powsybl.openloadflow.version=$NETWORK_ANALYSIS_VERSION" > .versions/open-rao
 cd $REPO || exit
 git restore pom.xml
 OPENRAO_VERSION=$($MVN help:evaluate -Dexpression=project.version $HELP_EVAL_OPT)
@@ -256,7 +256,7 @@ if [ ! -e $REPO ]; then
 fi
 echo -e "\
    powsybl-core.version=$CORE_VERSION\n\
-   powsybl-open-loadflow.version=$LOADFLOW_VERSION\n\
+   powsybl-network-analysis.version=$NETWORK_ANALYSIS_VERSION\n\
    powsybl-diagram.version=$DIAGRAM_VERSION\n\
    powsybl-dynawo.version=$DYNAWO_VERSION\n\
    powsybl-entsoe.version=$ENTSOE_VERSION\n\
@@ -289,7 +289,7 @@ then
 fi
 if [ $START_FROM -lt 2 ]
 then
-  cd powsybl-open-loadflow || exit
+  cd powsybl-network-analysis || exit
   if ! $MVN -batch-mode --no-transfer-progress clean install $BUILD_OPT $TEST_OPT ; then
     exit 1
   fi
