@@ -223,7 +223,7 @@ fi
 echo -e "\
    powsybl.core.version=$CORE_VERSION\n\
    powsybl.entsoe.version=$ENTSOE_VERSION\n\
-   powsybl.openloadflow.version=$NETWORK_ANALYSIS_VERSION" > .versions/open-rao
+   powsybl.network-analysis.version=$NETWORK_ANALYSIS_VERSION" > .versions/open-rao
 cd $REPO || exit
 git restore pom.xml
 OPENRAO_VERSION=$($MVN help:evaluate -Dexpression=project.version $HELP_EVAL_OPT)
